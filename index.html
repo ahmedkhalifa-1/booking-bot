@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0d3b2e">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d3b2e'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23e6cf94' text-anchor='middle'%3EDS%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Demo Salon">
+<title>Demo Salon — ديمو الحجز على واتساب</title>
+<style>
+  /* ===== Brand skin: deep green + gold. Swap CFG (in the script) for content. ===== */
+  :root{
+    --deep:#0d3b2e;
+    --deep-2:#124a39;
+    --deep-3:#0a2f25;
+    --gold:#c9a44c;
+    --gold-soft:#e6cf94;
+    --teal-ink:#0f4a3a;
+    --wa-chat:#f0e9df;
+    --bub-in:#ffffff;
+    --bub-out:#d9fdd3;
+    --ink:#111b21;
+    --muted:#667781;
+    --tick:#53bdeb;
+    --font: -apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", Tahoma, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:#071a14;font-family:var(--font)}
+  body{display:flex;align-items:stretch;justify-content:center}
+  .phone{position:relative;width:100%;max-width:430px;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--wa-chat);isolation:isolate}
+
+  /* ---------- status bar ---------- */
+  .statusbar{
+    flex:0 0 auto;height:30px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 14px;background:var(--deep-3);color:#f3ecd8;font-size:12.5px;font-weight:600;letter-spacing:.2px;
+  }
+  .statusbar .icons{display:flex;align-items:center;gap:5px;opacity:.95}
+  .statusbar svg{display:block}
+
+  /* ---------- brand header ---------- */
+  .wa-header{
+    flex:0 0 auto;height:62px;display:flex;align-items:center;gap:9px;
+    padding:0 8px 0 6px;
+    background:linear-gradient(135deg,var(--deep-2) 0%,var(--deep) 55%,var(--deep-3) 100%);
+    color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);position:relative;z-index:3;
+  }
+  .wa-header::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;
+    background:linear-gradient(90deg,transparent,var(--gold) 18%,var(--gold-soft) 50%,var(--gold) 82%,transparent);
+    opacity:.85;
+  }
+  .icon-btn{flex:0 0 auto;width:36px;height:44px;display:grid;place-items:center;background:none;border:0;color:#f3ecd8;padding:0;cursor:pointer;border-radius:50%}
+  .icon-btn:active{background:rgba(255,255,255,.14)}
+  .back{width:26px}
+  .avatar{
+    flex:0 0 auto;width:42px;height:42px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#1b5a45,#0a2f25 78%);
+    display:grid;place-items:center;color:var(--gold-soft);font-weight:700;font-size:13px;
+    letter-spacing:.5px;box-shadow:0 0 0 1.5px rgba(201,164,76,.85), inset 0 0 8px rgba(0,0,0,.4);
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  .who{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .who b{font-size:14.6px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.1px}
+  .who span{font-size:11.3px;color:rgba(243,236,216,.82);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hdr-icons{display:flex;align-items:center;gap:1px}
+
+  /* ---------- chat ---------- */
+  .chat{
+    flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:9px 7px 6px;display:flex;flex-direction:column;gap:3px;
+    background-color:var(--wa-chat);
+    background-image:radial-gradient(rgba(120,98,74,.10) .8px, transparent .8px);
+    background-size:16px 16px;
+  }
+  .chat::-webkit-scrollbar{width:0}
+  .datechip{align-self:center;margin:2px 0 8px;padding:4px 11px;border-radius:8px;background:rgba(255,255,255,.94);color:#54656f;font-size:11.5px;font-weight:600;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+  .row{display:flex;width:100%;animation:pop .26s cubic-bezier(.2,.75,.3,1) both}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .row.in{justify-content:flex-start}
+  .row.out{justify-content:flex-end}
+  .bubble{position:relative;max-width:84%;padding:7px 10px 5px;border-radius:13px;font-size:14.5px;line-height:1.58;letter-spacing:.05px;color:var(--ink);box-shadow:0 1px .6px rgba(0,0,0,.16);word-wrap:break-word;overflow-wrap:anywhere}
+  .in .bubble{background:var(--bub-in);border-top-right-radius:4px}
+  .out .bubble{background:var(--bub-out);border-top-left-radius:4px}
+  .in .bubble::after,.out .bubble::after{content:"";position:absolute;top:0;width:9px;height:9px}
+  .in .bubble::after{right:-8px;background:var(--bub-in);clip-path:polygon(0 0,100% 0,0 100%)}
+  .out .bubble::after{left:-8px;background:var(--bub-out);clip-path:polygon(100% 0,100% 100%,0 0)}
+  .meta{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:1px;font-size:10.5px;color:var(--muted);line-height:1}
+  .meta svg{display:block}
+  .sender{display:block;font-size:12.4px;font-weight:800;color:var(--teal-ink);margin-bottom:1px}
+
+  /* menu */
+  .menu{margin:5px 0 2px;display:flex;flex-direction:column;gap:7px}
+  .mline{display:flex;align-items:flex-start;gap:8px}
+  .mnum{flex:0 0 auto;width:19px;height:19px;border-radius:50%;background:var(--deep);color:var(--gold-soft);font-size:11.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .mtext{flex:1 1 auto;min-width:0}
+  .mtext b{display:block;font-size:14.2px;font-weight:600;line-height:1.35}
+  .mtext i{display:block;font-style:normal;font-size:11.8px;color:var(--muted);line-height:1.35}
+  .mprice{flex:0 0 auto;font-size:12.8px;font-weight:800;color:var(--teal-ink);white-space:nowrap;margin-top:1px}
+
+  /* confirmation card */
+  .bubble.card-b{padding:0;background:#fff;overflow:hidden;border-radius:11px;border:1px solid rgba(13,59,46,.18)}
+  .card-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#12503d,#0d3b2e);color:#f6efdc;font-weight:800;font-size:14.2px;letter-spacing:.2px;border-bottom:1.5px solid var(--gold)}
+  .card-h.pending{background:linear-gradient(135deg,#8a6a2f,#6b4f1f);border-bottom-color:#e6cf94}
+  .card-h.waiting{background:linear-gradient(135deg,#3d4a44,#2b3733);border-bottom-color:rgba(230,207,148,.6)}
+  .card-h .ok{width:20px;height:20px;border-radius:50%;background:var(--gold);color:#0d3b2e;display:grid;place-items:center;font-size:12px;font-weight:900;flex:0 0 auto}
+  .card-rows{padding:8px 12px 10px}
+  .shot{width:100%;height:112px;border-radius:10px;background:linear-gradient(135deg,#e3ebe6,#cbd8d1);display:grid;place-items:center;color:#55655e;font-size:11.5px;font-weight:600;border:1px solid rgba(0,0,0,.07)}
+  .wait{display:flex;align-items:center;gap:8px}
+  .wait .dot{width:8px;height:8px;border-radius:50%;background:#c9a44c;animation:pulse 1.4s infinite ease-in-out;flex:0 0 auto}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:#8ef0c4;display:inline-block;margin-inline-end:5px;vertical-align:1px}
+  .status-dot.off{background:#e6b06a}
+  .krow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.2px}
+  .krow+.krow{border-top:1px dashed rgba(0,0,0,.08)}
+  .krow span{color:var(--muted);flex:0 0 auto}
+  .krow b{font-weight:600;text-align:left;color:#111b21;line-height:1.35}
+  .krow.small b{font-size:12.3px;font-weight:500}
+  .card-f{padding:7px 11px 9px;border-top:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .card-b .meta{padding:0 11px 7px;margin-top:-2px}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .heart{display:inline-block;vertical-align:-2px;margin:0 1px}
+
+  /* typing */
+  .typing{display:flex;align-items:center;gap:4px;padding:9px 11px 8px}
+  .typing i{width:6.5px;height:6.5px;border-radius:50%;background:#9aa6ac;display:block;animation:bl 1.2s infinite ease-in-out}
+  .typing i:nth-child(2){animation-delay:.16s}
+  .typing i:nth-child(3){animation-delay:.32s}
+  @keyframes bl{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2.5px)}}
+
+  /* quick replies */
+  .dock{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:7px;padding:8px 9px;background:#f7f2e9;border-top:1px solid rgba(13,59,46,.10);max-height:46vh;overflow-y:auto}
+  .dock:empty{display:none}
+  .dock .hint{width:100%;font-size:11.4px;color:#6b7b80;margin:0 2px 1px}
+  .qr{
+    min-height:46px;padding:0 15px;border-radius:24px;border:1px solid rgba(201,164,76,.9);
+    background:#fff;color:var(--teal-ink);font-family:inherit;font-size:13.4px;font-weight:700;
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;line-height:1.15;text-align:right;flex:0 0 auto;
+    box-shadow:0 1px 2px rgba(13,59,46,.08);transition:transform .1s ease,background .15s ease;
+  }
+  .qr:active{transform:scale(.97);background:#f3efe4}
+  .qr .k{font-size:11.5px;color:var(--gold);background:var(--deep);border-radius:50%;width:17px;height:17px;display:grid;place-items:center;flex:0 0 auto}
+  .qr.day{border-style:dashed;border-color:rgba(13,59,46,.35);font-weight:600;color:#3f6b60;background:#fbf8f1}
+  .dock.busy .qr{opacity:.45;pointer-events:none}
+
+  /* composer */
+  .composer{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 7px;background:#f0f2f5;border-top:1px solid rgba(0,0,0,.06);padding-bottom:max(6px, env(safe-area-inset-bottom))}
+  .field{flex:1 1 auto;min-width:0;height:42px;border-radius:21px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:#8696a0;font-size:14px;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  .field .ph{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mic{width:42px;height:42px;border-radius:50%;background:var(--deep);display:grid;place-items:center;color:var(--gold-soft);flex:0 0 auto}
+  .composer .icon-btn{color:#54656f;width:34px}
+
+  .demo-pill{position:absolute;top:calc(34px + var(--sat));left:50%;transform:translateX(-50%);background:rgba(7,26,20,.6);color:#f4ecd8;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:9px;letter-spacing:.4px;pointer-events:none;z-index:5}
+  @media (min-height:800px){.demo-pill{display:none}}
+
+  /* =====================================================================
+     v2 — native app layer: safe areas, bottom sheets, skeleton, springs
+     ===================================================================== */
+  :root{
+    --sat:env(safe-area-inset-top,0px);
+    --sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px);
+    --sar:env(safe-area-inset-right,0px);
+    --spring:cubic-bezier(.34,1.3,.5,1);
+    --spring-soft:cubic-bezier(.22,1.12,.36,1);
+    --sheet-ease:cubic-bezier(.32,.72,0,1);
+  }
+  html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+  .phone{padding-left:var(--sal);padding-right:var(--sar)}
+  .statusbar{height:calc(30px + var(--sat));padding-top:var(--sat)}
+  .composer{padding-bottom:calc(6px + var(--sab))}
+  @media (display-mode:standalone){
+    .statusbar{height:var(--sat);padding:0;overflow:hidden;background:var(--deep-3)}
+    .statusbar>*{opacity:0;pointer-events:none}
+  }
+
+  /* ---------- skeleton loading ---------- */
+  .sk{
+    background:linear-gradient(100deg,#e7e1d5 22%,#f7f3ea 42%,#e7e1d5 62%);
+    background-size:320% 100%;animation:shimmer 1.25s linear infinite;border-radius:7px;
+  }
+  @keyframes shimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
+  .bubble.sk-b{background:#fff;padding:11px 12px 10px;box-shadow:0 1px .6px rgba(0,0,0,.12);width:72%;max-width:72%;animation:pop .26s var(--spring) both}
+  .row.out .bubble.sk-b{width:48%}
+  .bubble.sk-b .sk{display:block}
+  .bubble.sk-b .sk+.sk{margin-top:8px}
+  .sk.w1{width:62%;height:10px}
+  .sk.w2{width:88%;height:10px}
+  .sk.w3{width:74%;height:10px}
+  .sk.block{width:100%;height:30px;border-radius:9px}
+  .dock .sk.pill{height:46px;width:104px;border-radius:24px;flex:0 0 auto}
+  .dock.skel{pointer-events:none}
+  .dock.skel .hint{color:transparent;background:linear-gradient(100deg,#e7e1d5 22%,#f7f3ea 42%,#e7e1d5 62%);background-size:320% 100%;animation:shimmer 1.25s linear infinite;border-radius:6px;height:10px;width:150px;margin:0 2px 4px}
+
+  /* ---------- bottom sheet ---------- */
+  .scrim{
+    position:absolute;inset:0;background:rgba(6,22,17,.42);opacity:0;pointer-events:none;
+    transition:opacity .28s var(--sheet-ease);z-index:40;backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);
+  }
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{
+    position:absolute;left:0;right:0;bottom:-16px;z-index:41;background:#fbf9f4;
+    border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(4,20,15,.28);
+    transform:translate3d(0,102%,0);will-change:transform;
+    transition:transform .42s var(--sheet-ease);
+    max-height:calc(100% - 44px);display:flex;flex-direction:column;
+    padding-bottom:calc(32px + var(--sab));
+  }
+  .sheet.on{transform:translate3d(0,0,0);transition:transform .52s cubic-bezier(.28,1.07,.4,1)}
+  .sheet.dragging{transition:none}
+  body.hosted .sheet{padding-bottom:calc(92px + var(--sab))}
+  .grab{flex:0 0 auto;padding:9px 0 3px;display:grid;place-items:center;touch-action:none;cursor:grab}
+  .grab i{display:block;width:38px;height:4.5px;border-radius:3px;background:rgba(13,59,46,.22)}
+  .sheet-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 16px 14px;touch-action:pan-y}
+  .sheet-body::-webkit-scrollbar{width:0}
+
+  .sh-top{display:flex;align-items:flex-start;gap:10px;padding:2px 0 12px}
+  .sh-ico{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(135deg,var(--deep-2),var(--deep));color:var(--gold-soft);box-shadow:inset 0 0 0 1px rgba(201,164,76,.45)}
+  .sh-ttl{flex:1 1 auto;min-width:0}
+  .sh-ttl b{display:block;font-size:17px;font-weight:800;color:#12211c;line-height:1.25}
+  .sh-ttl span{display:block;font-size:12.6px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .sh-x{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:0;background:rgba(13,59,46,.07);color:#41564e;display:grid;place-items:center;font-size:17px;line-height:1;cursor:pointer}
+  .sh-x:active{transform:scale(.94)}
+
+  .sh-price{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border-radius:16px;
+    background:linear-gradient(135deg,#12503d,#0d3b2e);color:#f6efdc;box-shadow:0 6px 18px rgba(13,59,46,.18)}
+  .sh-price .num{font-size:27px;font-weight:800;line-height:1;letter-spacing:.3px}
+  .sh-price .num small{font-size:13px;font-weight:700;opacity:.85;margin-inline-start:4px}
+  .sh-price .lbl{font-size:11.5px;opacity:.78;margin-top:5px;display:block}
+  .sh-price .dur{font-size:12.6px;font-weight:700;color:var(--gold-soft);text-align:left;line-height:1.3}
+
+  .sh-note{margin-top:12px;padding:11px 13px;border-radius:13px;background:#fff;border:1px solid rgba(13,59,46,.10);
+    font-size:13.4px;line-height:1.55;color:#26362f}
+  .sh-note.warn{background:#fdf6e6;border-color:rgba(201,164,76,.55);color:#6b4f1f}
+  .sh-note .k{font-weight:800}
+
+  .sh-rows{margin-top:12px;background:#fff;border:1px solid rgba(13,59,46,.10);border-radius:15px;padding:4px 14px;overflow:hidden}
+  .sh-rows .krow{padding:9px 0;font-size:13.6px}
+  .sh-rows .krow+.krow{border-top:1px solid rgba(13,59,46,.07)}
+
+  .sh-actions{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .btn{
+    width:100%;min-height:50px;border:0;border-radius:15px;font-family:inherit;font-size:15.2px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;letter-spacing:.1px;
+    transition:transform .18s var(--spring),background .18s ease,opacity .18s ease;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn.primary{background:linear-gradient(135deg,var(--deep-2),var(--deep));color:#fff;box-shadow:0 8px 20px rgba(13,59,46,.22)}
+  .btn.ghost{background:#fff;border:1px solid rgba(13,59,46,.16);color:var(--teal-ink);font-weight:700}
+  .btn.danger{background:rgba(150,45,45,.07);color:#8d2f2f;font-weight:700}
+  .btn.small{min-height:44px;font-size:14.2px}
+
+  /* ---------- spring motion on the existing surfaces ---------- */
+  .row{animation:pop .38s var(--spring) both}
+  @keyframes pop{0%{opacity:0;transform:translateY(12px) scale(.972)}100%{opacity:1;transform:none}}
+  .qr{transition:transform .2s var(--spring),background .16s ease,opacity .16s ease}
+  .qr:active{transform:scale(.955)}
+  .dock{animation:dockIn .32s var(--spring-soft) both}
+  @keyframes dockIn{0%{opacity:0;transform:translateY(9px)}100%{opacity:1;transform:none}}
+  .icon-btn{transition:background .18s ease,transform .2s var(--spring)}
+  .icon-btn:active{transform:scale(.92)}
+  .typing{animation:pop .3s var(--spring) both}
+
+  /* ---------- compact booking card (opens the sheet) ---------- */
+  .bubble.card-b.sum{cursor:pointer;padding:0}
+  .sum-h{display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(135deg,#12503d,#0d3b2e);color:#f6efdc;font-weight:800;font-size:13.6px;border-bottom:1.5px solid var(--gold)}
+  .sum-h.pending{background:linear-gradient(135deg,#8a6a2f,#6b4f1f);border-bottom-color:#e6cf94}
+  .sum-h.waiting{background:linear-gradient(135deg,#3d4a44,#2b3733);border-bottom-color:rgba(230,207,148,.6)}
+  .sum-h .ok{width:19px;height:19px;border-radius:50%;background:var(--gold);color:#0d3b2e;display:grid;place-items:center;font-size:11px;font-weight:900;flex:0 0 auto}
+  .sum-h .ok svg,.sh-ico svg{display:block}
+  .sum-h .ok.dotonly{background:transparent}
+  .pdot{display:block;width:7px;height:7px;border-radius:50%;background:#ffd98a;box-shadow:0 0 0 3px rgba(255,217,138,.22);animation:pulse 1.5s infinite ease-in-out}
+  .sum-b{padding:9px 12px 3px}
+  .sum-b b{display:block;font-size:13.9px;font-weight:700;line-height:1.4}
+  .sum-b span{display:block;font-size:12.3px;color:var(--muted);margin-top:2px}
+  .sum-f{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 8px;font-size:11.8px;font-weight:700;color:var(--teal-ink)}
+  .sum-f .chev{font-size:15px;line-height:1;color:var(--gold);transform:translateX(0);transition:transform .2s var(--spring)}
+  .card-b.sum:active .chev{transform:translateX(-3px)}
+  .card-b.sum:active{transform:scale(.985)}
+
+  /* pending tick while the message is still sending */
+  .meta .pending{opacity:.55;display:inline-flex;align-items:center;gap:2px}
+  .send-clk{animation:clkIn .3s var(--spring) both}
+  @keyframes clkIn{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  }
+
+  /* ---------- odds and ends ---------- */
+  .card-b.sum .meta{padding:0 12px 7px;margin-top:-2px}
+  a.btn{text-decoration:none}
+  .sh-ico{font-family:var(--font)}
+
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="statusbar">
+    <div id="clock">9:41</div>
+    <div class="icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 10.5 1 4.4A9.3 9.3 0 0 1 14 4.4L7.5 10.5Z" opacity=".95"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="3" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="7" rx="1.6" fill="currentColor"/><path d="M22 4v3a2 2 0 0 0 0-3Z" fill="currentColor" opacity=".5"/></svg>
+    </div>
+  </div>
+
+  <header class="wa-header">
+    <button class="icon-btn back" aria-label="رجوع">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="avatar" id="brandAvatar">DS</div>
+    <div class="who">
+      <b id="brandName">Demo Salon</b>
+      <span id="brandTag">متجر تجريبي · بورسعيد · بترد في دقايق</span>
+    </div>
+    <div class="hdr-icons">
+      <button class="icon-btn" aria-label="مكالمة فيديو">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 9.5 21 6v12l-5.5-3.5"/><rect x="2.5" y="6" width="13" height="12" rx="2.4"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="مكالمة صوتية">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5Z"/></svg>
+      </button>
+      <button class="icon-btn" id="staffToggle" aria-label="شاشة المحل">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5a6 6 0 1 0-12 0"/><path d="M12 15.5V6.5"/><path d="M9 9.5 12 6.5l3 3"/></svg>
+      </button>
+      <button class="icon-btn" id="restart" aria-label="إعادة الديمو">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V8h-4.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+  <div class="dock" id="dock"></div>
+
+  <footer class="composer">
+    <div class="field">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 14.2a4.4 4.4 0 0 0 7 0" stroke-linecap="round"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/></svg>
+      <div class="ph">اكتب رسالة</div>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12.6 19a4.6 4.6 0 0 1-6.5-6.5l7.6-7.6a3 3 0 0 1 4.3 4.3l-7.6 7.6a1.5 1.5 0 0 1-2.1-2.1l7-7"/></svg>
+    </div>
+    <div class="mic" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="2.6" width="6" height="10.4" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></svg>
+    </div>
+  </footer>
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="تفاصيل">
+    <div class="grab" id="grab"><i></i></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </section>
+  <div class="demo-pill">ديمو</div>
+</div>
+
+<script>
+/* =====================================================================
+   1) EDIT THIS BLOCK when her real services, prices and hours arrive.
+   ===================================================================== */
+const CFG = {
+  brand: "Demo Salon",
+  fullBrand: "Demo Salon",
+  initial: "DS",
+  tagline: "متجر تجريبي · بورسعيد · بترد في دقايق",
+  branch: "بورسعيد · طرح البحر · كوريدور النورس، أمام أبو عصام",
+  phone: "01000000000",
+  instagram: "@demo.shop",
+  currency: "ج.م",
+  receptionist: "نور",
+  hoursText: "من السبت للخميس 11 ص – 9 م، والجمعة 1 م – 9 م",
+  pay: { vodafone: "01000000000", instapay: "demo@instapay", holder: "Demo Salon" },
+  services: [
+    { name: "سيشوار وتصفيف", short: "سيشوار", price: "350",      dur: "45 دقيقة", desc: "براندات عالمية", deposit: 0 },
+    { name: "قص وتصفيف",     short: "قص",      price: "300",      dur: "40 دقيقة", desc: "حسب شكل الوش", deposit: 0 },
+    { name: "صبغة شعر",      short: "صبغة",    price: "من 1,200", dur: "ساعتين",   desc: "حسب طول الشعر", deposit: 200 },
+    { name: "مانيكير وبديكير", short: "مانيكير", price: "550",     dur: "75 دقيقة", desc: "تنظيف وتلميع وجل", deposit: 0 },
+    { name: "تركيب رموش",    short: "رموش",    price: "550",      dur: "90 دقيقة", desc: "شعرة بشعرة", deposit: 200 }
+  ],
+  // mirrors the Slots tab: id, date_label, day_short, time, status
+  days: [
+    { label: "الخميس 10 ديسمبر", short: "الخميس", slots: ["12:00 م", "2:30 م", "6:00 م"] },
+    { label: "الجمعة 11 ديسمبر", short: "الجمعة", slots: ["1:00 م", "5:30 م"] }
+  ],
+  // answers the bot is allowed to give on its own; anything else goes to Demo
+  qa: [
+    { q: "الأسعار",  kind: "prices" },
+    { q: "العنوان",  kind: "address" },
+    { q: "المواعيد", kind: "hours" },
+    { q: "الخدمات",  kind: "services" },
+    { q: "في خصم للعرايس؟", kind: "unknown" }
+  ]
+};
+
+/* =====================================================================
+   2) Engine — no need to touch below.
+   ===================================================================== */
+if (/(^|\.)ship\.place$/.test(location.hostname)) document.body.classList.add("hosted");
+const PARAMS = new URLSearchParams(location.search);
+const FAST = PARAMS.has("fast");
+let FORCE_CLOSED = PARAMS.get("closed") === "1";
+const D = (ms) => new Promise((r) => setTimeout(r, FAST ? Math.min(ms, 60) : ms));
+const chat = document.getElementById("chat");
+const dock = document.getElementById("dock");
+let run = 0;
+let booked = null;
+const HOLD_MIN = 60;                      // slot hold window while staff calls
+const holds = new Map();                  // slotKey -> {state:'held'|'booked', until}
+const slotBusy = (key) => {
+  const h = holds.get(key);
+  if (!h) return false;
+  if (h.state === "booked") return true;
+  if (Date.now() < h.until) return true;
+  holds.delete(key);                      // expired on its own
+  return false;
+};
+const hhmm = (ts) => { const d = new Date(ts); return (d.getHours() % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0") + (d.getHours() < 12 ? " ص" : " م"); };
+
+document.getElementById("brandName").textContent = CFG.brand;
+document.getElementById("brandTag").innerHTML = '<span class="status-dot" id="stDot"></span><span id="stTxt"></span>';
+document.getElementById("brandAvatar").textContent = CFG.initial;
+
+(function clock() {
+  const d = new Date();
+  document.getElementById("clock").textContent = (d.getHours() % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0");
+})();
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const HEART = '<svg class="heart" width="13" height="13" viewBox="0 0 24 24" fill="#e0919f"><path d="M12 21s-7.5-4.7-9.5-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.5 12c-2 4.3-9.5 9-9.5 9Z"/></svg>';
+const CHECK = '<svg class="heart" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0a7c66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+
+function paintStatus() {
+  const off = closed();
+  const dot = document.getElementById("stDot"), txt = document.getElementById("stTxt");
+  if (dot) dot.className = "status-dot" + (off ? " off" : "");
+  if (txt) txt.textContent = off ? "مقفول دلوقتي · بيفتح 11 ص" : "مفتوح دلوقتي · بيرد في دقايق";
+}
+
+function isOpen(d) {
+  d = d || new Date();
+  const h = d.getHours(), day = d.getDay();
+  return day === 5 ? h >= 13 && h < 21 : h >= 11 && h < 21;
+}
+const closed = () => FORCE_CLOSED || !isOpen();
+const timeNow = () => { const d = new Date(); return (d.getHours() % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0") + (d.getHours() < 12 ? " ص" : " م"); };
+function scrollDown() { requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; }); }
+
+function addRow(kind, inner, cls) {
+  const row = document.createElement("div");
+  row.className = "row " + kind;
+  const b = document.createElement("div");
+  b.className = "bubble" + (cls ? " " + cls : "");
+  b.innerHTML = inner + '<div class="meta">' + timeNow() +
+    (kind === "out" ? '<svg width="15" height="10" viewBox="0 0 16 10" fill="none" stroke="#53bdeb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 5.4 4.2 8.4 11.4 1.6"/><path d="M5.4 5.4 8.4 8.4 15.6 1.6"/></svg>' : "") +
+    "</div>";
+  row.appendChild(b);
+  chat.appendChild(row);
+  scrollDown();
+  return row;
+}
+
+function typing() {
+  const row = document.createElement("div");
+  row.className = "row in";
+  row.innerHTML = '<div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div>';
+  chat.appendChild(row);
+  scrollDown();
+  return () => row.remove();
+}
+
+async function say(html, cls) {
+  const stop = typing();
+  await D(1050);
+  stop();
+  addRow("in", html, cls);
+  await D(160);
+}
+
+function setChips(items, hint) {
+  dock.classList.remove("busy", "skel");
+  dock.innerHTML = "";
+  if (hint) {
+    const h = document.createElement("div");
+    h.className = "hint";
+    h.textContent = hint;
+    dock.appendChild(h);
+  }
+  items.forEach((it) => {
+    let b;
+    if (it.href) {
+      b = document.createElement("a");
+      b.href = it.href;
+      b.className = "qr";
+      b.style.textDecoration = "none";
+    } else {
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "qr";
+      b.addEventListener("click", () => { dock.classList.add("busy"); it.onTap(); });
+    }
+    if (it.day) b.className += " day";
+    b.innerHTML = it.k ? '<span class="k">' + esc(it.k) + "</span>" + esc(it.label) : esc(it.label);
+    dock.appendChild(b);
+  });
+}
+
+const money = (p) => (p === "مجاناً" ? p : p + " " + CFG.currency);
+
+/* =====================================================================
+   3) v2 layer — bottom sheets, skeleton loading, optimistic ticks
+   ===================================================================== */
+const scrimEl = document.getElementById("scrim");
+const sheetEl = document.getElementById("sheet");
+const sheetBody = document.getElementById("sheetBody");
+let sheetIsOpen = false;
+let sheetWaiter = null;
+var sheetDismiss = null;
+
+function openSheet(html) {
+  sheetBody.innerHTML = html;
+  sheetBody.scrollTop = 0;
+  sheetEl.style.transform = "";
+  sheetEl.classList.add("on");
+  scrimEl.classList.add("on");
+  sheetEl.setAttribute("aria-hidden", "false");
+  sheetIsOpen = true;
+  return sheetBody;
+}
+function closeSheet() {
+  if (!sheetIsOpen) return;
+  sheetIsOpen = false;
+  sheetEl.classList.remove("on", "dragging");
+  scrimEl.classList.remove("on");
+  sheetEl.setAttribute("aria-hidden", "true");
+  sheetEl.style.transform = "";
+  const w = sheetWaiter;
+  sheetWaiter = null;
+  const d = sheetDismiss;
+  sheetDismiss = null;
+  if (d) d();
+  setTimeout(() => { if (!sheetIsOpen) sheetBody.innerHTML = ""; if (w) w(); }, 300);
+}
+function sheetClosed() { return new Promise((r) => { if (!sheetIsOpen) r(); else sheetWaiter = r; }); }
+function wireSheet(el, handlers) {
+  el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeSheet()));
+  Object.keys(handlers || {}).forEach((k) => {
+    el.querySelectorAll("[data-" + k + "]").forEach((b) => b.addEventListener("click", (ev) => { ev.preventDefault(); handlers[k](ev); }));
+  });
+}
+scrimEl.addEventListener("click", () => closeSheet());
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+/* drag down to dismiss */
+(function sheetDrag() {
+  let startY = 0, dy = 0, active = false, fromGrab = false;
+  const down = (e) => {
+    if (!sheetIsOpen) return;
+    fromGrab = !!e.target.closest(".grab");
+    if (!fromGrab && sheetBody.scrollTop > 0) return;
+    active = true; startY = e.clientY; dy = 0;
+    sheetEl.classList.add("dragging");
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+  const move = (e) => {
+    if (!active) return;
+    dy = e.clientY - startY;
+    if (dy < 0) dy = dy * 0.22;
+    sheetEl.style.transform = "translate3d(0," + Math.max(-18, dy) + "px,0)";
+  };
+  const up = () => {
+    if (!active) return;
+    active = false;
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
+    sheetEl.classList.remove("dragging");
+    if (dy > 96) closeSheet();
+    else sheetEl.style.transform = "";
+    dy = 0;
+  };
+  sheetEl.addEventListener("pointerdown", down);
+})();
+
+/* ---------- skeleton loading ---------- */
+const SK_ROWS = '<div class="sk block"></div><div class="sk block"></div><div class="sk block"></div><div class="sk block"></div><div class="sk block"></div>';
+async function saySkeleton(inner, ms) {
+  const row = document.createElement("div");
+  row.className = "row in";
+  row.innerHTML = '<div class="bubble sk-b">' + inner + '</div>';
+  chat.appendChild(row);
+  scrollDown();
+  await D(ms || 850);
+  row.remove();
+}
+async function dockSkeleton(ms) {
+  dock.classList.add("skel");
+  dock.innerHTML = '<div class="hint"></div><div class="sk pill"></div><div class="sk pill"></div><div class="sk pill"></div>';
+  await D(ms || 700);
+  dock.classList.remove("skel");
+  dock.innerHTML = "";
+}
+
+/* ---------- optimistic send ticks ---------- */
+const CLOCK = '<svg class="send-clk" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6V12l3 1.9"/></svg>';
+const TICKS = '<svg width="15" height="10" viewBox="0 0 16 10" fill="none" stroke="#53bdeb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 5.4 4.2 8.4 11.4 1.6"/><path d="M5.4 5.4 8.4 8.4 15.6 1.6"/></svg>';
+async function mine(text) {
+  const row = addRow("out", esc(text));
+  const meta = row.querySelector(".meta");
+  if (meta) meta.innerHTML = '<span class="pending">' + CLOCK + '</span>' + timeNow();
+  await D(230);
+  if (meta) meta.innerHTML = timeNow() + TICKS;
+  await D(120);
+}
+const SK_LINES = '<div class="sk w1"></div><div class="sk w2"></div><div class="sk w3"></div>';
+function bootSkeleton() {
+  chat.innerHTML =
+    '<div class="row in"><div class="bubble sk-b">' + SK_LINES + '</div></div>' +
+    '<div class="row in"><div class="bubble sk-b"><div class="sk block"></div><div class="sk block"></div><div class="sk block"></div></div></div>' +
+    '<div class="row out"><div class="bubble sk-b"><div class="sk w1"></div></div></div>';
+  dock.classList.add("skel");
+  dock.innerHTML = '<div class="hint"></div><div class="sk pill"></div><div class="sk pill"></div><div class="sk pill"></div>';
+}
+
+
+/* ---------- booking card + its detail sheet ---------- */
+const ICO_CHECK = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6 9.6 17.6 19.5 6.4"/></svg>';
+const ICO_WAIT = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/></svg>';
+const DOT = '<i class="pdot"></i>';
+const ICO_BELL = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 2.6H4.4L6 16.6Z"/><path d="M10 19.6a2 2 0 0 0 4 0"/></svg>';
+function cardState(mode) {
+  mode = mode || "confirmed";
+  if (mode === "confirmed") return { cls: "", icon: ICO_CHECK, title: "تم تأكيد الحجز" };
+  if (mode === "waiting") return { cls: "waiting", icon: DOT, title: "في انتظار تأكيد الإدارة", dotonly: true };
+  return { cls: "pending", icon: DOT, title: "حجز مبدئي · في انتظار تأكيد بالتليفون", dotonly: true };
+}
+function cardRows(day, slot, mode) {
+  const s = booked || CFG.services[0];
+  mode = mode || "confirmed";
+  const rows = [
+    ["الخدمة", esc(s.name), false],
+    ["الميعاد", esc(day.label + " · " + slot), false],
+    ["المدة", esc(s.dur), false],
+    ["السعر", esc(money(s.price)) + " · الدفع في الفرع", false]
+  ];
+  if (s.deposit) rows.push(["العربون", esc(s.deposit + " " + CFG.currency) + (mode === "confirmed" ? " · مدفوع" : " · مطلوب"), false]);
+  rows.push(["الفرع", esc(CFG.branch), true]);
+  rows.push(["رقم الحجز", '<span class="ltr">DS-1042</span>', false]);
+  return rows;
+}
+function rowsHTML(rows) {
+  return '<div class="sh-rows">' + rows.map((r) => '<div class="krow' + (r[2] ? " small" : "") + '"><span>' + esc(r[0]) + "</span><b>" + r[1] + "</b></div>").join("") + "</div>";
+}
+function cardHTML(day, slot, mode) {
+  const s = booked || CFG.services[0];
+  const st = cardState(mode);
+  return '<div class="sum-h ' + st.cls + '"><span class="ok' + (st.dotonly ? " dotonly" : "") + '">' + st.icon + "</span>" + st.title + "</div>" +
+    '<div class="sum-b"><b>' + esc(s.name) + "</b><span>" + esc(day.label + " · " + slot) + "</span></div>" +
+    '<div class="sum-f"><span>اعرضي تفاصيل الحجز</span><span class="chev">‹</span></div>';
+}
+async function sayCard(day, slot, mode) {
+  const stop = typing();
+  await D(900);
+  stop();
+  const row = addRow("in", cardHTML(day, slot, mode), "card-b sum");
+  const b = row.querySelector(".bubble");
+  if (b) b.addEventListener("click", () => openBookingSheet(day, slot, mode));
+  await D(160);
+  return row;
+}
+function openBookingSheet(day, slot, mode) {
+  const s = booked || CFG.services[0];
+  const st = cardState(mode);
+  let acts = "";
+  if (mode === "provisional") {
+    acts = '<button class="btn primary" data-staff>شاشة المحل (ديمو)</button>' +
+      '<button class="btn danger" data-cancel>إلغاء</button>' +
+      '<button class="btn ghost" data-home>رجوع للقائمة</button>';
+  } else if (mode === "waiting") {
+    acts = '<button class="btn primary" data-shop>خلي الإدارة تأكد (ديمو)</button>' +
+      '<button class="btn ghost" data-home>رجوع للقائمة</button>';
+  } else {
+    acts = '<button class="btn primary" data-edit>تعديل الميعاد</button>' +
+      '<button class="btn danger" data-cancel>إلغاء الحجز</button>' +
+      '<button class="btn ghost" data-close>إغلاق</button>';
+  }
+  const bigIcon = st.dotonly ? ICO_WAIT : st.icon;
+  const body = openSheet(
+    '<div class="sh-top"><div class="sh-ico">' + bigIcon + "</div>" +
+    '<div class="sh-ttl"><b>' + st.title + "</b><span>" + esc(s.name) + " · " + esc(day.short + " · " + slot) + "</span></div>" +
+    '<button class="sh-x" data-close aria-label="إغلاق">✕</button></div>' +
+    rowsHTML(cardRows(day, slot, mode)) +
+    '<div class="sh-actions">' + acts + "</div>"
+  );
+  wireSheet(body, {
+    staff: () => showStaff(day, slot),
+    shop: () => { closeSheet(); shopConfirms(day, slot); },
+    edit: () => { closeSheet(); editSlot(); },
+    cancel: () => { closeSheet(); cancel(); },
+    home: () => { closeSheet(); home(); }
+  });
+}
+/* ---------- service detail sheet ---------- */
+function openServiceSheet(s, onBook) {
+  const rows = [["الدفع", "في الفرع"]];
+  if (s.deposit) rows.push(["العربون", esc(s.deposit + " " + CFG.currency) + " · بيتخصم من السعر"]);
+  const body = openSheet(
+    '<div class="sh-top"><div class="sh-ico">✦</div>' +
+    '<div class="sh-ttl"><b>' + esc(s.name) + "</b><span>" + esc(s.desc) + "</span></div>" +
+    '<button class="sh-x" data-close aria-label="إغلاق">✕</button></div>' +
+    '<div class="sh-price"><div><div class="num">' + esc(s.price) + "<small>" + esc(CFG.currency) + "</small></div><span class=\"lbl\">السعر</span></div>" +
+    '<div class="dur">' + esc(s.dur) + "</div></div>" +
+    rowsHTML(rows) +
+    (s.deposit ? '<div class="sh-note warn"><span class="k">الخدمة دي بتحتاج عربون.</span><br>بنتصل نأكد الميعاد الأول، وبعدها بنبعتلك رقم التحويل.</div>' : "") +
+    '<div class="sh-actions"><button class="btn primary" data-book>المواعيد الفاضية</button>' +
+    '<button class="btn ghost" data-close>إغلاق</button></div>'
+  );
+  wireSheet(body, { book: () => { closeSheet(); if (onBook) onBook(); } });
+  return body;
+}
+
+/* ---------- staff control sheet ---------- */
+function openStaffSheet(day, slot) {
+  const r = lastReq || { service: "-", when: "-", deposit: 0 };
+  const rows = [
+    ["الخدمة", esc(r.service), false],
+    ["الميعاد", esc(r.when), false],
+    ["العميلة", "سارة", false],
+    ["الرقم", '<span class="ltr">0100 123 4567</span>', false],
+    ["العربون", r.deposit ? esc(r.deposit + " " + CFG.currency) : "بدون", false],
+    ["حالة الميعاد", "مستني تأكيد بالتليفون", false]
+  ];
+  const body = openSheet(
+    '<div class="sh-top"><div class="sh-ico">' + ICO_BELL + '</div>' +
+    '<div class="sh-ttl"><b>حجز جديد</b><span>إشعار صوتي على واتساب المحل · ' + esc(CFG.brand) + "</span></div>" +
+    '<button class="sh-x" data-close aria-label="إغلاق">✕</button></div>' +
+    '<div class="sh-note">عندك حجز جديد مستني مكالمة تأكيد. الرقم فوق، دوسي عليه.</div>' +
+    rowsHTML(rows) +
+    '<div class="sh-actions">' +
+    '<a class="btn primary" href="tel:01001234567">اتصال بالعميلة</a>' +
+    '<button class="btn ghost" data-confirm>تم التأكيد — كمّلي</button>' +
+    '<button class="btn ghost small" data-back>رجوع للعميلة</button>' +
+    "</div>"
+  );
+  sheetDismiss = () => { staffMode = false; };
+  body.querySelectorAll("[data-confirm]").forEach((b) => b.addEventListener("click", () => staffConfirm(day, slot)));
+  body.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => backToCustomer()));
+}
+
+
+/* ---------- copy blocks ---------- */
+function greetHTML() {
+  const shut = closed()
+    ? "<br><b>إحنا مقفولين دلوقتي.</b><br>مواعيدنا " + esc(CFG.hoursText) + "، وهنرد عليك أول ما نفتح."
+    : "";
+  return "أهلاً بيكي في <b>" + esc(CFG.fullBrand) + "</b>" + HEART + "<br>" +
+    "معاكي " + esc(CFG.receptionist) + " من الفريق." + shut;
+}
+
+function homeMenuHTML() {
+  const items = ["حجز ميعاد", "خدمة العملاء", "سؤال"];
+  return "تحبي تعملي إيه؟<div class=\"menu\">" +
+    items.map((t, i) => '<div class="mline"><div class="mnum">' + (i + 1) + '</div><div class="mtext"><b>' + esc(t) + "</b></div></div>").join("") +
+    "</div>اختاري رقم من تحت.";
+}
+
+function menuHTML() {
+  return "دي الخدمات المتاحة عندنا:" +
+    '<div class="menu">' +
+    CFG.services.map((s, i) =>
+      '<div class="mline"><div class="mnum">' + (i + 1) + '</div><div class="mtext"><b>' + esc(s.name) +
+      "</b><i>" + esc(s.dur) + " · " + esc(s.desc) + '</i></div><div class="mprice">' + esc(money(s.price)) + "</div></div>"
+    ).join("") +
+    "</div>تحبي تحجزي أنهي خدمة؟";
+}
+
+function detailHTML(s) {
+  return "تمام" + HEART + "<br><b>" + esc(s.name) + "</b><br>" +
+    esc(s.dur) + " · " + esc(money(s.price)) + "<br>" + esc(s.desc) + ".<br><br>" +
+    "دي المواعيد الفاضية. تحبي أنهي ميعاد؟";
+}
+
+const FOLLOW = "هنبعتلك تذكير قبل الميعاد بيوم" + HEART + "<br>لو عايزة تغيّري أو تلغي، كلميني على " +
+  '<b class="ltr">' + esc(CFG.phone) + "</b><br>وتابعينا على إنستجرام <span class=\"ltr\">" + esc(CFG.instagram) + "</span>";
+
+function payHTML() {
+  const s = booked || CFG.services[0];
+  return "لتأكيد الميعاد بنحتاج عربون <b>" + esc(s.deposit + " " + CFG.currency) + "</b> (بيتخصم من سعر الخدمة).<br><br>" +
+    "<b>فودافون كاش:</b> " + '<span class="ltr">' + esc(CFG.pay.vodafone) + "</span><br>" +
+    "<b>إنستاباي:</b> " + '<span class="ltr">' + esc(CFG.pay.instapay) + "</span><br>" +
+    "باسم " + esc(CFG.pay.holder) + "<br><br>بعد ما تحوّلي، ابعتي صورة التحويل هنا.";
+}
+
+function waitingHTML() {
+  return '<div class="wait"><span class="dot"></span><div>وصلت الصورة ' + CHECK + '<br>بستنى الإدارة تتأكد من التحويل، وبعدها الحجز يبقى مؤكد.</div></div>';
+}
+
+function handoffHTML() {
+  const rows = [
+    ["المحادثة مع", esc(CFG.brand), false],
+    ["الحالة", closed() ? "مقفول دلوقتي" : "الفريق هيرد هنا", false],
+    ["الوقت", esc(timeNow()), false],
+    ["لو مستعجلة", '<span class="ltr">' + esc(CFG.phone) + "</span>", false]
+  ];
+  return '<div class="card-h"><span class="ok">✓</span>تم تحويل المحادثة</div><div class="card-rows">' +
+    rows.map((r) => '<div class="krow"><span>' + esc(r[0]) + "</span><b>" + r[1] + "</b></div>").join("") +
+    '</div><div class="card-f"><span>على نفس الشات</span><span>' + esc(CFG.brand) + "</span></div>";
+}
+
+/* ---------- chips ---------- */
+const homeChips = () => [
+  { k: "1", label: "حجز ميعاد", onTap: () => booking() },
+  { k: "2", label: "خدمة العملاء", onTap: () => support() },
+  { k: "3", label: "سؤال", onTap: () => question() }
+];
+const serviceChips = () => CFG.services.map((s, i) => ({ k: String(i + 1), label: s.short, onTap: () => pickService(s) }))
+  .concat([{ label: "رجوع للقائمة", onTap: () => home() }]);
+const slotChips = () => {
+  const out = [];
+  CFG.days.forEach((d) => d.slots.forEach((sl) => { if (!slotBusy(d.label + sl)) out.push({ label: d.short + " · " + sl, day: true, onTap: () => pickSlot(d, sl) }); }));
+  out.push({ label: "رجوع للقائمة", onTap: () => home() });
+  return out;
+};
+const questionChips = () => CFG.qa.map((item, i) => ({ k: String(i + 1), label: item.q, onTap: () => answer(item) }))
+  .concat([{ label: "رجوع للقائمة", onTap: () => home() }]);
+
+/* ---------- branches ---------- */
+async function home() {
+  const my = run;
+  await say("تحبي تعملي إيه؟");
+  if (my !== run) return;
+  await say(homeMenuHTML());
+  if (my !== run) return;
+  setChips(homeChips(), "اختاري من القائمة");
+}
+
+async function booking() {
+  const my = run;
+  await mine("حجز ميعاد");
+  if (my !== run) return;
+  await saySkeleton(SK_ROWS, 820);
+  if (my !== run) return;
+  addRow("in", menuHTML());
+  await D(160);
+  if (my !== run) return;
+  setChips(serviceChips(), "اختاري الخدمة");
+}
+
+async function pickService(s) {
+  booked = s;
+  const my = run;
+  await mine(s.name);
+  if (my !== run) return;
+  openServiceSheet(s);
+  await sheetClosed();
+  if (my !== run) return;
+  await dockSkeleton(620);
+  if (my !== run) return;
+  setChips(slotChips(), "اختاري الميعاد اللي يناسبك");
+}
+
+let lastReq = null, staffMode = false, savedChat = "", savedDock = "";
+
+function alertHTML() {
+  const r = lastReq || { service: "-", when: "-", deposit: 0 };
+  const rows = [
+    ["الخدمة", esc(r.service), false],
+    ["الميعاد", esc(r.when), false],
+    ["العميلة", "سارة", false],
+    ["الرقم", '<span class="ltr">0100 123 4567</span>', false],
+    ["العربون", r.deposit ? esc(r.deposit + " " + CFG.currency) : "بدون", false],
+    ["حالة الميعاد", "مستني تأكيد بالتليفون", false]
+  ];
+  return '<div class="card-h"><span class="ok">🔔</span>حجز جديد</div><div class="card-rows">' +
+    rows.map((x) => '<div class="krow"><span>' + esc(x[0]) + "</span><b>" + x[1] + "</b></div>").join("") +
+    '</div><div class="card-f"><span>اضغطي على الرقم للاتصال</span><span>' + esc(CFG.brand) + "</span></div>";
+}
+
+function showStaff(day, slot) {
+  staffMode = true;
+  openStaffSheet(day, slot);
+}
+
+function backToCustomer() {
+  staffMode = false;
+  closeSheet();
+}
+
+async function expireHold(day, slot) {
+  holds.delete(day.label + slot);
+  staffMode = false;
+  closeSheet();
+  const my = run;
+  await say("مقدرناش نوصلك خلال " + HOLD_MIN + " دقيقة، فالميعاد رجع متاح تاني والحجز اتلغى." + HEART);
+  if (my !== run) return;
+  setChips([
+    { label: "أختار ميعاد تاني", onTap: () => booking() },
+    { label: "رجوع للقائمة", onTap: () => home() }
+  ], "بنعتذر عن التأخير");
+}
+
+async function staffConfirm(day, slot) {
+  holds.set(day.label + slot, { state: "booked", until: 0 });
+  staffMode = false;
+  closeSheet();
+  const my = run;
+  const s0 = booked || CFG.services[0];
+  await say("كلمناك على رقمك وأكدنا الميعاد" + HEART);
+  if (my !== run) return;
+  if (s0.deposit) {
+    await say(payHTML());
+    if (my !== run) return;
+    setChips([
+      { label: "بعتّ التحويل", onTap: () => sendTransfer(day, slot) },
+      { label: "إلغاء", onTap: () => cancel() }
+    ], "العربون بيتخصم من سعر الخدمة");
+    return;
+  }
+  await sayCard(day, slot, "confirmed");
+  if (my !== run) return;
+  await say(FOLLOW);
+  if (my !== run) return;
+  setChips([
+    { label: "تعديل الميعاد", onTap: () => editSlot() },
+    { label: "إلغاء الحجز", onTap: () => cancel() },
+    { label: "رجوع للقائمة", onTap: () => home() }
+  ], "الحجز متاح 24 ساعة");
+}
+
+async function pickSlot(day, slot) {
+  const my = run;
+  holds.set(day.label + slot, { state: "held", until: Date.now() + HOLD_MIN * 60000 });
+  const s0 = booked || CFG.services[0];
+  lastReq = { service: s0.name, when: day.label + " · " + slot, deposit: s0.deposit, until: Date.now() + HOLD_MIN * 60000 };
+  await mine(day.short + " · " + slot);
+  if (my !== run) return;
+  await say("استلمنا طلبك" + HEART + "<br>هنكلمك على رقمك نأكد الميعاد.<br>الميعاد محجوزلك لحد ما نتصل ونأكد، ومش بيتاح لحد تاني في الوقت ده.");
+  if (my !== run) return;
+  await sayCard(day, slot, "provisional");
+  if (my !== run) return;
+  setChips([
+    { label: "شاشة المحل (ديمو)", day: true, onTap: () => showStaff(day, slot) },
+    { label: "إلغاء", onTap: () => cancel() },
+    { label: "رجوع للقائمة", onTap: () => home() }
+  ], "الطلب محجوز مبدئيًا لحد ما نتصل");
+}
+
+async function sendTransfer(day, slot) {
+  const my = run;
+  addRow("out", '<div class="shot">صورة التحويل · transfer.jpg</div>');
+  await D(500);
+  if (my !== run) return;
+  await say(waitingHTML());
+  if (my !== run) return;
+  await sayCard(day, slot, "waiting");
+  if (my !== run) return;
+  setChips([
+    { label: "خلي الإدارة تأكد (ديمو)", day: true, onTap: () => shopConfirms(day, slot) },
+    { label: "رجوع للقائمة", onTap: () => home() }
+  ], "دي الخطوة اليدوية عند الإدارة");
+}
+
+async function shopConfirms(day, slot) {
+  const my = run;
+  holds.set(day.label + slot, { state: "booked", until: 0 });
+  await say("اتأكد التحويل " + CHECK + "<br>الحجز نهائي، مستنيينك في الميعاد" + HEART);
+  if (my !== run) return;
+  await sayCard(day, slot, "confirmed");
+  if (my !== run) return;
+  await say(FOLLOW);
+  if (my !== run) return;
+  setChips([
+    { label: "تعديل الميعاد", onTap: () => editSlot() },
+    { label: "إلغاء الحجز", onTap: () => cancel() },
+    { label: "رجوع للقائمة", onTap: () => home() }
+  ], "الحجز متاح 24 ساعة");
+}
+
+async function editSlot() {
+  const my = run;
+  await say("ماشي، تحبي الميعاد يبقى إمتى؟");
+  if (my !== run) return;
+  setChips(slotChips(), "اختاري الميعاد الجديد");
+}
+
+async function cancel() {
+  const my = run;
+  await say("تم إلغاء الحجز " + CHECK + "<br>ولو حبيتي تحجزي تاني أنا موجودة.");
+  if (my !== run) return;
+  setChips([{ label: "رجوع للقائمة", onTap: () => home() }]);
+}
+
+async function start(opts) {
+  run++;
+  const my = run;
+  if (opts && typeof opts.closed === "boolean") FORCE_CLOSED = opts.closed;
+  closeSheet();
+  chat.innerHTML = ""; dock.innerHTML = ""; booked = null; holds.clear();
+  lastReq = null; staffMode = false; paintStatus();
+  bootSkeleton();
+  await D(760);
+  if (my !== run) return;
+  dock.classList.remove("skel"); dock.innerHTML = "";
+  chat.innerHTML = "";
+  const chip = document.createElement("div");
+  chip.className = "datechip";
+  chip.textContent = "النهاردة";
+  chat.appendChild(chip);
+  await D(260);
+  if (my !== run) return;
+  await mine("هاي");
+  if (my !== run) return;
+  await say(greetHTML());
+  if (my !== run) return;
+  await say(homeMenuHTML());
+  if (my !== run) return;
+  setChips(homeChips(), "اختاري من القائمة");
+}
+
+paintStatus();
+document.getElementById("restart").addEventListener("click", () => start());
+document.getElementById("staffToggle").addEventListener("click", () => {
+  if (staffMode) backToCustomer();
+  else if (lastReq) showStaff();
+  else { setChips([{ label: "اعملي حجز الأول (ديمو)", day: true, onTap: () => booking() }], "مفيش حجز لسه"); }
+});
+
+/* Deterministic states for screenshots and testing:
+   ?shot=home|support|qa|unknown|closed|services|slots|confirm */
+(function shotMode() {
+  const which = PARAMS.get("shot");
+  if (!which) { start(); return; }
+  const s = CFG.services[0], d = CFG.days[0], slot = d.slots[1];
+  if (which === "closed") FORCE_CLOSED = true;
+  if (which === "skeleton") { bootSkeleton(); return; }
+  const chip = document.createElement("div");
+  chip.className = "datechip";
+  chip.textContent = "النهاردة";
+  chat.appendChild(chip);
+  addRow("out", "هاي");
+  addRow("in", greetHTML());
+  addRow("in", homeMenuHTML());
+  if (which === "closed" || which === "home") { setChips(homeChips(), "اختاري من القائمة"); return; }
+  if (which === "support") {
+    addRow("out", "خدمة العملاء");
+    addRow("in", closed() ? "تمام، هحوّلك لواحدة من الفريق على نفس المحادثة.<br><b>إحنا مقفولين دلوقتي</b> (" + esc(CFG.hoursText) + ")، وهنكلمك أول ما نفتح." : "تمام، هحوّلك لواحدة من الفريق على نفس المحادثة. بترد عادةً خلال 5 دقايق.");
+    addRow("in", handoffHTML(), "card-b");
+    addRow("in", "لو محتاجة حد يكلمك دلوقتي: " + '<b class="ltr">' + esc(CFG.phone) + "</b>");
+    setChips([{ label: "اتصلي بينا", href: "tel:" + CFG.phone }, { label: "رجوع للقائمة", onTap: () => home() }], "تقدر تكلمنا أو تكمّل هنا");
+    return;
+  }
+  if (which === "qa" || which === "unknown") {
+    addRow("out", "سؤال");
+    addRow("in", "اسأليني عن الأسعار، العنوان، المواعيد أو الخدمات. أي حاجة مش عندي هسأل الإدارة فيها.");
+    if (which === "qa") {
+      addRow("out", "العنوان");
+      addRow("in", "إحنا في " + esc(CFG.branch) + ".<br>لو حبيتي أبعتهالك على الخريطة قوليلي.");
+    } else {
+      addRow("out", "في خصم للعرايس؟");
+      addRow("in", "السؤال ده مش عندي إجابته بصراحة، هسأل الإدارة وأرد عليك" + (closed() ? " أول ما نفتح" : " في أقرب وقت") + ".");
+    }
+    setChips([{ label: "سؤال تاني", onTap: () => question() }, { label: "حجز ميعاد", onTap: () => booking() }, { label: "رجوع للقائمة", onTap: () => home() }], "");
+    return;
+  }
+  addRow("out", "حجز ميعاد");
+  addRow("in", menuHTML());
+  if (which === "services") { setChips(serviceChips(), "اختاري الخدمة"); return; }
+  booked = s;
+  addRow("out", esc(s.name));
+  if (which === "service") { openServiceSheet(s); return; }
+  addRow("in", detailHTML(s));
+  if (which === "slots") { setChips(slotChips(), "اختاري الميعاد اللي يناسبك"); return; }
+  if (which === "pay" || which === "wait") {
+    const dep = CFG.services[4];
+    booked = dep;
+    addRow("out", esc(dep.name));
+    addRow("in", detailHTML(dep));
+    addRow("out", esc(d.short + " · " + slot));
+    addRow("in", "الميعاد ده متاح" + HEART + " بس بنحجزه بعربون، وبعد ما يتأكد يبقى نهائي.");
+    addRow("in", cardHTML(d, slot, "provisional"), "card-b sum");
+    addRow("in", payHTML());
+    if (which === "pay") { setChips([{ label: "بعتّ التحويل", onTap: () => sendTransfer(d, slot) }, { label: "إلغاء", onTap: () => cancel() }], "العربون بيتخصم من سعر الخدمة"); scrollDown(); return; }
+    addRow("out", '<div class="shot">صورة التحويل · transfer.jpg</div>');
+    addRow("in", waitingHTML());
+    addRow("in", cardHTML(d, slot, "waiting"), "card-b sum");
+    setChips([{ label: "خلي الإدارة تأكد (ديمو)", day: true, onTap: () => shopConfirms(d, slot) }, { label: "رجوع للقائمة", onTap: () => home() }], "دي الخطوة اليدوية عند الإدارة");
+    scrollDown();
+    return;
+  }
+  addRow("out", esc(d.short + " · " + slot));
+  addRow("in", "تمام، ثانية واحدة أأكدلك الميعاد" + HEART);
+  addRow("in", cardHTML(d, slot, "confirmed"), "card-b sum");
+  if (which === "booking") { openBookingSheet(d, slot, "confirmed"); return; }
+  if (which === "staff") {
+    lastReq = { service: s.name, when: d.label + " · " + slot, deposit: s.deposit, until: Date.now() + HOLD_MIN * 60000 };
+    openStaffSheet(d, slot);
+    return;
+  }
+  addRow("in", FOLLOW);
+  setChips([{ label: "تعديل الميعاد", onTap: () => editSlot() }, { label: "إلغاء الحجز", onTap: () => cancel() }, { label: "رجوع للقائمة", onTap: () => home() }], "الحجز متاح 24 ساعة");
+  scrollDown();
+})();
+
+</script>
+</body>
+</html>

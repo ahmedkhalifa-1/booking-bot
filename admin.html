@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0d3b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لوحة المحل">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d3b2e'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23e6cf94' text-anchor='middle'%3EDS%3C/text%3E%3C/svg%3E">
+<title>لوحة المحل — Demo Salon</title>
+<style>
+  :root{
+    --deep:#0d3b2e; --deep-2:#124a39; --deep-3:#0a2f25;
+    --gold:#c9a44c; --gold-soft:#e6cf94; --teal-ink:#0f4a3a;
+    --paper:#f4f1e9; --card:#ffffff; --ink:#111b21; --muted:#667781; --line:rgba(13,59,46,.10);
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+    --spring:cubic-bezier(.34,1.3,.5,1); --spring-soft:cubic-bezier(.22,1.12,.36,1);
+    --sheet-ease:cubic-bezier(.32,.72,0,1);
+    --font:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:#071a14;font-family:var(--font);
+    -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  body{display:flex;justify-content:center}
+  .app{position:relative;width:100%;max-width:430px;height:100dvh;display:flex;flex-direction:column;
+    overflow:hidden;background:var(--paper);padding-left:var(--sal);padding-right:var(--sar);isolation:isolate}
+
+  /* ---------- top bar ---------- */
+  .topbar{flex:0 0 auto;padding:calc(12px + var(--sat)) 16px 14px;
+    background:linear-gradient(135deg,var(--deep-2) 0%,var(--deep) 58%,var(--deep-3) 100%);
+    color:#fff;position:relative;z-index:3;box-shadow:0 2px 14px rgba(4,20,15,.22)}
+  .topbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;
+    background:linear-gradient(90deg,transparent,var(--gold) 18%,var(--gold-soft) 50%,var(--gold) 82%,transparent);opacity:.85}
+  .tb-row{display:flex;align-items:center;gap:10px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#1b5a45,#0a2f25 78%);
+    display:grid;place-items:center;color:var(--gold-soft);font-weight:700;font-size:12.5px;letter-spacing:.5px;
+    font-family:Georgia,"Times New Roman",serif;box-shadow:0 0 0 1.5px rgba(201,164,76,.85),inset 0 0 8px rgba(0,0,0,.4)}
+  .tb-who{flex:1 1 auto;min-width:0}
+  .tb-who b{display:block;font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-who span{display:block;font-size:11.6px;color:rgba(243,236,216,.82);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;
+    font-size:11.6px;font-weight:800;background:rgba(255,255,255,.13);color:#eaf6ef;border:1px solid rgba(255,255,255,.14)}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:#8ef0c4;box-shadow:0 0 0 3px rgba(142,240,196,.18)}
+  .pill.off{color:#ffe6c2}
+  .pill.off .dot{background:#e6b06a;box-shadow:0 0 0 3px rgba(230,176,106,.18)}
+  .gear{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);
+    color:#f3ecd8;display:grid;place-items:center;transition:transform .2s var(--spring),background .2s}
+  .gear:active{transform:scale(.92);background:rgba(255,255,255,.2)}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:9px 10px 8px}
+  .stat b{display:block;font-size:19px;font-weight:800;letter-spacing:.2px;line-height:1.1}
+  .stat span{display:block;font-size:10.6px;color:rgba(243,236,216,.78);margin-top:4px;font-weight:600}
+  .stat.gold b{color:var(--gold-soft)}
+
+  /* ---------- scroll area ---------- */
+  .scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:14px 14px 18px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{width:0}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 10px}
+  .sec-h h2{margin:0;font-size:15px;font-weight:800;color:#16241f}
+  .sec-h span{font-size:11.8px;color:var(--muted);font-weight:600}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;
+    box-shadow:0 1px 2px rgba(13,59,46,.05);animation:rise .4s var(--spring) both}
+  .card+.card{margin-top:9px}
+  @keyframes rise{0%{opacity:0;transform:translateY(12px) scale(.98)}100%{opacity:1;transform:none}}
+  .req-top{display:flex;align-items:center;gap:9px}
+  .req-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#e9f0eb,#d3e0d8);
+    color:var(--teal-ink);display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto}
+  .req-who{flex:1 1 auto;min-width:0}
+  .req-who b{display:block;font-size:14.4px;font-weight:800;line-height:1.25}
+  .req-who span{display:block;font-size:12.2px;color:var(--muted);margin-top:2px;line-height:1.3}
+  .badge{flex:0 0 auto;font-size:10.6px;font-weight:800;padding:4px 9px;border-radius:9px;
+    background:#fdf3dc;color:#8a6a2f;border:1px solid rgba(201,164,76,.45)}
+  .badge.ok{background:#e9f7ef;color:#1c6b47;border-color:rgba(28,107,71,.22)}
+  .badge.mut{background:#f1f2f1;color:#5b6b64;border-color:rgba(13,59,46,.12)}
+  .req-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tag{font-size:11.8px;font-weight:700;color:#2c3d36;background:#f3f5f3;border:1px solid rgba(13,59,46,.09);
+    border-radius:8px;padding:4px 8px}
+  .tag.gold{background:#fdf7e8;border-color:rgba(201,164,76,.4);color:#7a5c22}
+  .tag.ltr{direction:ltr;unicode-bidi:isolate;text-align:center}
+  .req-acts{display:flex;gap:7px;margin-top:11px}
+  .btn{font-family:inherit;border:0;border-radius:12px;min-height:42px;font-size:13.6px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;flex:1 1 auto;
+    transition:transform .18s var(--spring),background .16s ease}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(135deg,var(--deep-2),var(--deep));color:#fff;box-shadow:0 6px 14px rgba(13,59,46,.18)}
+  .btn.ok{background:#e9f7ef;color:#1c6b47;border:1px solid rgba(28,107,71,.2)}
+  .btn.danger{background:#fdeeee;color:#8d2f2f;border:1px solid rgba(141,47,47,.18)}
+  .btn.ghost{background:#fff;color:#4a5b53;border:1px solid rgba(13,59,46,.16)}
+  .btn.wide{width:100%}
+  .empty{text-align:center;padding:34px 16px;color:var(--muted);font-size:13.4px;line-height:1.6}
+  .empty .big{display:block;font-size:26px;margin-bottom:8px;color:#bcd2c6}
+
+  /* ---------- timeline ---------- */
+  .day-h{display:flex;align-items:center;gap:8px;margin:4px 2px 9px}
+  .day-h b{font-size:13.6px;font-weight:800;color:#16241f}
+  .day-h span{font-size:11.8px;color:var(--muted);font-weight:600}
+  .appt{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px 12px;
+    animation:rise .4s var(--spring) both}
+  .appt+.appt{margin-top:8px}
+  .appt .time{flex:0 0 auto;width:60px;font-size:12.6px;font-weight:800;color:var(--deep);padding-top:2px}
+  .appt .body{flex:1 1 auto;min-width:0}
+  .appt .body b{display:block;font-size:13.8px;font-weight:800;line-height:1.3}
+  .appt .body span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .appt .side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+  .money{font-size:12.4px;font-weight:800;color:var(--teal-ink);white-space:nowrap}
+
+  /* ---------- slots ---------- */
+  .slot{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+  .slot+.slot{margin-top:8px}
+  .slot .t{flex:1 1 auto;font-size:14px;font-weight:800;color:#16241f}
+  .slot .t small{display:block;font-size:11.4px;color:var(--muted);font-weight:600;margin-top:2px}
+  .switch{flex:0 0 auto;width:46px;height:27px;border-radius:14px;border:0;background:#dfe3e0;position:relative;cursor:pointer;
+    transition:background .22s ease}
+  .switch::after{content:"";position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .26s var(--spring)}
+  .switch.on{background:var(--deep)}
+  .switch.on::after{transform:translateX(-19px)}
+  .slot.locked{opacity:.72}
+  .slot.locked .switch{background:#e6dcc4}
+  .slot.locked .switch::after{transform:translateX(-19px)}
+
+  /* ---------- services ---------- */
+  .svc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:12px;cursor:pointer;transition:transform .18s var(--spring)}
+  .svc+.svc{margin-top:8px}
+  .svc:active{transform:scale(.985)}
+  .svc .nm{flex:1 1 auto;min-width:0}
+  .svc .nm b{display:block;font-size:14px;font-weight:800;line-height:1.3}
+  .svc .nm span{display:block;font-size:11.8px;color:var(--muted);margin-top:2px}
+  .svc .pr{flex:0 0 auto;text-align:left}
+  .svc .pr b{display:block;font-size:13.6px;font-weight:800;color:var(--teal-ink)}
+  .svc .pr span{display:block;font-size:10.8px;color:#8a6a2f;font-weight:700;margin-top:2px}
+  .svc .chev{flex:0 0 auto;color:#b9c6c0;font-size:18px;line-height:1}
+
+  /* ---------- tab bar ---------- */
+  .tabbar{flex:0 0 auto;display:flex;background:rgba(255,255,255,.96);border-top:1px solid var(--line);
+    padding-bottom:var(--sab);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5}
+  .tab{flex:1 1 0;border:0;background:none;font-family:inherit;padding:9px 2px 8px;display:flex;flex-direction:column;
+    align-items:center;gap:4px;color:#7d8c85;font-size:10.8px;font-weight:700;cursor:pointer;
+    transition:color .18s ease,transform .2s var(--spring)}
+  .tab svg{width:21px;height:21px;display:block}
+  .tab:active{transform:scale(.94)}
+  .tab.on{color:var(--deep)}
+  .tab .n{position:absolute;transform:translate(14px,-6px);background:var(--gold);color:#231a06;font-size:9.6px;
+    font-weight:900;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
+  .tab-wrap{position:relative;display:grid;place-items:center}
+
+  /* ---------- skeleton ---------- */
+  .sk{background:linear-gradient(100deg,#e7e2d6 22%,#f7f4ec 42%,#e7e2d6 62%);background-size:320% 100%;
+    animation:shimmer 1.25s linear infinite;border-radius:8px}
+  @keyframes shimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
+  .sk-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
+  .sk-card+.sk-card{margin-top:9px}
+  .sk-card .l{height:11px;margin-bottom:8px}
+
+  /* ---------- bottom sheet ---------- */
+  .scrim{position:absolute;inset:0;background:rgba(6,22,17,.42);opacity:0;pointer-events:none;
+    transition:opacity .28s var(--sheet-ease);z-index:40;backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:-16px;z-index:41;background:#fbf9f4;border-radius:22px 22px 0 0;
+    box-shadow:0 -8px 40px rgba(4,20,15,.28);transform:translate3d(0,102%,0);will-change:transform;
+    transition:transform .42s var(--sheet-ease);max-height:calc(100% - 44px);display:flex;flex-direction:column;
+    padding-bottom:calc(32px + var(--sab))}
+  .sheet.on{transform:translate3d(0,0,0);transition:transform .52s cubic-bezier(.28,1.07,.4,1)}
+  .sheet.dragging{transition:none}
+  .grab{flex:0 0 auto;padding:9px 0 3px;display:grid;place-items:center;touch-action:none}
+  .grab i{display:block;width:38px;height:4.5px;border-radius:3px;background:rgba(13,59,46,.22)}
+  .sheet-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:2px 16px 14px}
+  .sheet-body::-webkit-scrollbar{width:0}
+  .sh-top{display:flex;align-items:flex-start;gap:10px;padding:2px 0 12px}
+  .sh-ico{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(135deg,var(--deep-2),var(--deep));color:var(--gold-soft);
+    box-shadow:inset 0 0 0 1px rgba(201,164,76,.45)}
+  .sh-ttl{flex:1 1 auto;min-width:0}
+  .sh-ttl b{display:block;font-size:16.6px;font-weight:800;color:#12211c;line-height:1.25}
+  .sh-ttl span{display:block;font-size:12.4px;color:var(--muted);margin-top:3px}
+  .sh-x{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:0;background:rgba(13,59,46,.07);color:#41564e;
+    display:grid;place-items:center;font-size:16px;line-height:1;cursor:pointer}
+  .rows{margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:4px 14px}
+  .krow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;font-size:13.6px}
+  .krow+.krow{border-top:1px solid rgba(13,59,46,.07)}
+  .krow span{color:var(--muted);flex:0 0 auto}
+  .krow b{font-weight:700;text-align:left;color:#111b21}
+  .acts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);
+    border-radius:15px;padding:10px 12px;margin-top:12px}
+  .stepper .lab{font-size:13px;color:var(--muted);font-weight:700}
+  .stepper .val{font-size:21px;font-weight:800;color:var(--deep);min-width:96px;text-align:center}
+  .step{width:40px;height:40px;border-radius:12px;border:1px solid rgba(13,59,46,.16);background:#fff;
+    font-size:19px;font-weight:800;color:var(--deep);cursor:pointer;transition:transform .16s var(--spring)}
+  .step:active{transform:scale(.92)}
+
+  /* ---------- toast ---------- */
+  .toast{position:absolute;left:14px;right:14px;bottom:calc(74px + var(--sab));z-index:60;
+    background:rgba(9,32,24,.94);color:#f2f7f4;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:700;
+    display:flex;align-items:center;gap:9px;box-shadow:0 10px 28px rgba(0,0,0,.28);
+    opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;
+    transition:opacity .26s ease,transform .38s var(--spring)}
+  .toast.on{opacity:1;transform:none}
+  .toast .tick{width:20px;height:20px;border-radius:50%;background:var(--gold);color:#0d3b2e;display:grid;
+    place-items:center;font-size:11px;font-weight:900;flex:0 0 auto}
+
+  /* ship.page's free-plan badge floats over the bottom 75px of the screen: keep the tabs clear of it */
+  body.hosted .tabbar{padding-bottom:calc(78px + var(--sab))}
+  body.hosted .toast{bottom:calc(156px + var(--sab))}
+  body.hosted .sheet{padding-bottom:calc(92px + var(--sab))}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="tb-row">
+      <div class="avatar" id="brandAv">DS</div>
+      <div class="tb-who">
+        <b id="brandName">Demo Salon</b>
+        <span class="sub">لوحة المحل · النهاردة</span>
+      </div>
+      <div class="pill" id="openPill"><span class="dot"></span><span id="openTxt">مفتوح</span></div>
+      <button class="gear" id="gearBtn" aria-label="إعدادات">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 2.6 15H2.5a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 2.6h.1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 21.4 9v.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.9Z"/></svg>
+      </button>
+    </div>
+    <div class="stats">
+      <div class="stat gold"><b id="stReq">—</b><span>طلبات مستنية</span></div>
+      <div class="stat"><b id="stToday">—</b><span>حجوزات النهاردة</span></div>
+      <div class="stat"><b id="stMoney">—</b><span>دخل النهاردة ج.م</span></div>
+    </div>
+  </header>
+
+  <main class="scroll" id="view" aria-live="polite"></main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab on" data-tab="req">
+      <span class="tab-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5a6 6 0 1 0-12 0"/><path d="M6 15.5h12l1.5 2.5h-15L6 15.5Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+        <span class="n" id="tabN">2</span>
+      </span>
+      الطلبات
+    </button>
+    <button class="tab" data-tab="today">
+      <span class="tab-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3.2v3.4M16 3.2v3.4"/></svg>
+      </span>
+      النهاردة
+    </button>
+    <button class="tab" data-tab="slots">
+      <span class="tab-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/></svg>
+      </span>
+      المواعيد
+    </button>
+    <button class="tab" data-tab="svc">
+      <span class="tab-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </span>
+      الخدمات
+    </button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="تفاصيل">
+    <div class="grab" id="grab"><i></i></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </section>
+  <div class="toast" id="toast"><span class="tick">✓</span><span id="toastTxt"></span></div>
+</div>
+<script>
+/* =====================================================================
+   لوحة المحل — نسخة عرض مستقلة، نفس داتا الديمو
+   ===================================================================== */
+const CURRENCY = "ج.م";
+const DATA = {
+  brand: "Demo Salon",
+  initial: "DS",
+  receptionist: "نور",
+  branch: "بورسعيد · طرح البحر · كوريدور النورس، أمام أبو عصام",
+  hours: "السبت للخميس 11ص–9م · الجمعة 1م–9م",
+  open: true,
+  services: [
+    { name: "سيشوار وتصفيف", dur: "45 دقيقة", price: 350, deposit: 0 },
+    { name: "قص وتصفيف", dur: "40 دقيقة", price: 300, deposit: 0 },
+    { name: "صبغة شعر", dur: "ساعتين", price: 1200, from: true, deposit: 200 },
+    { name: "مانيكير وبديكير", dur: "75 دقيقة", price: 550, deposit: 0 },
+    { name: "تركيب رموش", dur: "90 دقيقة", price: 550, deposit: 200 }
+  ],
+  days: [
+    { label: "الخميس 10 ديسمبر", short: "الخميس", slots: [
+      { t: "12:00 م", booked: true, who: "هبة" },
+      { t: "2:30 م", booked: false, who: "" },
+      { t: "6:00 م", booked: false, who: "" }
+    ]},
+    { label: "الجمعة 11 ديسمبر", short: "الجمعة", slots: [
+      { t: "1:00 م", booked: false, who: "" },
+      { t: "5:30 م", booked: true, who: "رنا" }
+    ]}
+  ],
+  requests: [
+    { id: "r1", name: "سارة", phone: "0100 123 4567", tel: "01001234567", svc: "سيشوار وتصفيف", dur: "45 دقيقة", day: "الخميس 10 ديسمبر", slot: "2:30 م", price: 350, deposit: 0 },
+    { id: "r2", name: "منة", phone: "0111 987 6543", tel: "01119876543", svc: "تركيب رموش", dur: "90 دقيقة", day: "الجمعة 11 ديسمبر", slot: "1:00 م", price: 550, deposit: 200 }
+  ],
+  appts: [
+    { time: "11:30 ص", name: "نهى", svc: "مانيكير وبديكير", price: 550, state: "مؤكد" },
+    { time: "12:00 م", name: "هبة", svc: "قص وتصفيف", price: 300, state: "مؤكد" },
+    { time: "1:15 م", name: "مي", svc: "سيشوار وتصفيف", price: 350, state: "مؤكد" },
+    { time: "3:00 م", name: "دعاء", svc: "صبغة شعر", price: 1200, state: "مستني عربون" },
+    { time: "5:30 م", name: "رنا", svc: "تركيب رموش", price: 550, state: "مؤكد" },
+    { time: "7:00 م", name: "ياسمين", svc: "سيشوار وتصفيف", price: 350, state: "مؤكد" }
+  ]
+};
+
+if (/(^|\.)ship\.place$/.test(location.hostname)) document.body.classList.add("hosted");
+const $ = (id) => document.getElementById(id);
+const view = $("view");
+let tab = "req";
+const money = (n) => Number(n).toLocaleString("en-US");
+const priceText = (s) => (s.from ? "من " : "") + money(s.price) + " " + CURRENCY;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- views ---------- */
+function reqHTML() {
+  const r = DATA.requests;
+  let h = '<div class="sec-h"><h2>طلبات مستنية التأكيد</h2><span>' + (r.length === 0 ? "مفيش" : r.length === 1 ? "طلب واحد" : r.length + " طلبات") + "</span></div>";
+  if (!r.length) {
+    return h + '<div class="empty"><span class="big">✓</span>مفيش طلبات مستنية دلوقتي.<br>أول ما حد يحجز من واتساب هتلاقيه هنا.</div>';
+  }
+  return h + r.map((x) => (
+    '<article class="card">' +
+      '<div class="req-top">' +
+        '<div class="req-av">' + esc(x.name.slice(0, 1)) + "</div>" +
+        '<div class="req-who"><b>' + esc(x.name) + "</b><span>" + esc(x.svc) + " · " + esc(x.dur) + "</span></div>" +
+        '<div class="badge">مستني</div>' +
+      "</div>" +
+      '<div class="req-meta">' +
+        '<span class="tag">' + esc(x.day) + " · " + esc(x.slot) + "</span>" +
+        '<span class="tag' + (x.deposit ? " gold" : "") + '">' + (x.deposit ? "عربون " + x.deposit + " " + CURRENCY : "بدون عربون") + "</span>" +
+        '<span class="tag ltr">' + esc(x.phone) + "</span>" +
+      "</div>" +
+      '<div class="req-acts">' +
+        '<a class="btn ghost" href="tel:' + x.tel + '">اتصال</a>' +
+        '<button class="btn primary" data-act="confirm" data-id="' + x.id + '">تأكيد</button>' +
+        '<button class="btn danger" data-act="cancel" data-id="' + x.id + '">إلغاء</button>' +
+      "</div>" +
+    "</article>"
+  )).join("");
+}
+
+function todayHTML() {
+  let h = '<div class="sec-h"><h2>حجوزات النهاردة</h2><span>' + DATA.appts.length + " حجوزات · " + money(DATA.appts.reduce((a, b) => a + b.price, 0)) + " " + CURRENCY + "</span></div>";
+  h += '<div class="day-h"><b>الخميس 10 ديسمبر</b><span>· 11 ص – 9 م</span></div>';
+  h += DATA.appts.map((a) => (
+    '<div class="appt">' +
+      '<div class="time">' + esc(a.time) + "</div>" +
+      '<div class="body"><b>' + esc(a.name) + "</b><span>" + esc(a.svc) + "</span></div>" +
+      '<div class="side"><span class="money">' + money(a.price) + " " + CURRENCY + "</span>" +
+      '<span class="badge ' + (a.state === "مؤكد" ? "ok" : "mut") + '">' + esc(a.state) + "</span></div>" +
+    "</div>"
+  )).join("");
+  return h;
+}
+
+function slotsHTML() {
+  let h = '<div class="sec-h"><h2>المواعيد</h2><span>افتحي أو اقفلي أي ميعاد</span></div>';
+  h += DATA.days.map((d) => {
+    const open = d.slots.filter((s) => !s.booked && !s.closed).length;
+    return '<div class="day-h"><b>' + esc(d.label) + '</b><span data-dayh="' + esc(d.label) + '">· ' + open + " متاح</span></div>" +
+      d.slots.map((s, si) => {
+        const sub = s.booked ? esc(s.who) : (s.closed ? "مقفول · مش ظاهر للعميل" : "متاح للحجز");
+        return '<div class="slot' + (s.booked ? " locked" : "") + '">' +
+          '<div class="t">' + esc(s.t) + "<small>" + sub + "</small></div>" +
+          (s.booked
+            ? '<span class="badge ok">محجوز</span>'
+            : '<button class="switch' + (s.closed ? "" : " on") + '" data-act="slot" data-day="' + esc(d.label) + '" data-si="' + si + '" aria-label="فتح/قفل الميعاد"></button>') +
+          "</div>";
+      }).join("");
+  }).join("");
+  return h;
+}
+
+function svcHTML() {
+  let h = '<div class="sec-h"><h2>الخدمات والأسعار</h2><span>دوسي على خدمة تعدّلي سعرها</span></div>';
+  h += DATA.services.map((s, i) => (
+    '<div class="svc" data-act="svc" data-i="' + i + '">' +
+      '<div class="nm"><b>' + esc(s.name) + "</b><span>" + esc(s.dur) + (s.deposit ? " · عربون " + s.deposit + " " + CURRENCY : "") + "</span></div>" +
+      '<div class="pr"><b>' + priceText(s) + "</b></div>" +
+      '<span class="chev">‹</span>' +
+    "</div>"
+  )).join("");
+  return h;
+}
+
+function render() {
+  if (tab === "req") view.innerHTML = reqHTML();
+  else if (tab === "today") view.innerHTML = todayHTML();
+  else if (tab === "slots") view.innerHTML = slotsHTML();
+  else view.innerHTML = svcHTML();
+  paintStats();
+}
+function paintStats() {
+  $("stReq").textContent = DATA.requests.length;
+  $("stToday").textContent = DATA.appts.length;
+  $("stMoney").textContent = money(DATA.appts.reduce((a, b) => a + b.price, 0));
+  const n = $("tabN");
+  n.textContent = DATA.requests.length;
+  n.style.display = DATA.requests.length ? "grid" : "none";
+  paintOpen();
+}
+function paintOpen() {
+  const p = $("openPill");
+  p.classList.toggle("off", !DATA.open);
+  $("openTxt").textContent = DATA.open ? "مفتوح" : "مقفول";
+}
+
+/* ---------- bottom sheet ---------- */
+const scrimEl = $("scrim"), sheetEl = $("sheet"), sheetBody = $("sheetBody");
+let sheetIsOpen = false;
+function openSheet(html) {
+  hideToast();
+  sheetBody.innerHTML = html;
+  sheetBody.scrollTop = 0;
+  sheetEl.style.transform = "";
+  sheetEl.classList.add("on");
+  scrimEl.classList.add("on");
+  sheetEl.setAttribute("aria-hidden", "false");
+  sheetIsOpen = true;
+  return sheetBody;
+}
+function closeSheet() {
+  if (!sheetIsOpen) return;
+  sheetIsOpen = false;
+  sheetEl.classList.remove("on", "dragging");
+  scrimEl.classList.remove("on");
+  sheetEl.setAttribute("aria-hidden", "true");
+  sheetEl.style.transform = "";
+  setTimeout(() => { if (!sheetIsOpen) sheetBody.innerHTML = ""; }, 300);
+}
+function wireClose(el) {
+  el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeSheet()));
+}
+scrimEl.addEventListener("click", closeSheet);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+(function sheetDrag() {
+  let startY = 0, dy = 0, active = false, fromGrab = false;
+  const down = (e) => {
+    if (!sheetIsOpen) return;
+    fromGrab = !!e.target.closest(".grab");
+    if (!fromGrab && sheetBody.scrollTop > 0) return;
+    active = true; startY = e.clientY; dy = 0;
+    sheetEl.classList.add("dragging");
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+  const move = (e) => {
+    if (!active) return;
+    dy = e.clientY - startY;
+    if (dy < 0) dy = dy * 0.22;
+    sheetEl.style.transform = "translate3d(0," + Math.max(-18, dy) + "px,0)";
+  };
+  const up = () => {
+    if (!active) return;
+    active = false;
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
+    sheetEl.classList.remove("dragging");
+    if (dy > 96) closeSheet(); else sheetEl.style.transform = "";
+    dy = 0;
+  };
+  sheetEl.addEventListener("pointerdown", down);
+})();
+
+/* ---------- service sheet ---------- */
+function openServiceSheet(i) {
+  const s = DATA.services[i];
+  let price = s.price;
+  const body = openSheet(
+    '<div class="sh-top"><div class="sh-ico">✦</div>' +
+      '<div class="sh-ttl"><b>' + esc(s.name) + "</b><span>" + esc(s.dur) + (s.deposit ? " · عربون " + s.deposit + " " + CURRENCY : " · بدون عربون") + "</span></div>" +
+      '<button class="sh-x" data-close aria-label="إغلاق">✕</button></div>' +
+    '<div class="stepper">' +
+      '<button class="step" data-d="-50" aria-label="أنقص">−</button>' +
+      '<div style="text-align:center"><div class="lab">السعر</div><div class="val" id="pv">' + priceText(s) + "</div></div>" +
+      '<button class="step" data-d="50" aria-label="زوّد">+</button>' +
+    "</div>" +
+    '<div class="rows">' +
+      '<div class="krow"><span>المدة</span><b>' + esc(s.dur) + "</b></div>" +
+      '<div class="krow"><span>العربون</span><b>' + (s.deposit ? s.deposit + " " + CURRENCY : "بدون") + "</b></div>" +
+      '<div class="krow"><span>الحالة</span><b>متاح للحجز</b></div>' +
+    "</div>" +
+    '<div class="acts"><button class="btn primary wide" data-save>حفظ السعر</button>' +
+    '<button class="btn ghost wide" data-close>إغلاق</button></div>'
+  );
+  body.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => {
+    price = Math.max(0, price + Number(b.dataset.d));
+    body.querySelector("#pv").textContent = (s.from ? "من " : "") + money(price) + " " + CURRENCY;
+  }));
+  body.querySelector("[data-save]").addEventListener("click", () => {
+    s.price = price;
+    closeSheet();
+    render();
+    toast("تم تحديث سعر " + s.name);
+  });
+  wireClose(body);
+}
+
+/* ---------- settings sheet ---------- */
+function openSettings() {
+  const body = openSheet(
+    '<div class="sh-top"><div class="sh-ico">' +
+      '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 2.6 15H2.5a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 2.6h.1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 21.4 9v.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.9Z"/></svg>' +
+      "</div>" +
+      '<div class="sh-ttl"><b>إعدادات المحل</b><span>' + esc(DATA.brand) + "</span></div>" +
+      '<button class="sh-x" data-close aria-label="إغلاق">✕</button></div>' +
+    '<div class="rows">' +
+      '<div class="krow"><span>مواعيد العمل</span><b>' + esc(DATA.hours) + "</b></div>" +
+      '<div class="krow"><span>الاستقبال</span><b>' + esc(DATA.receptionist) + "</b></div>" +
+      '<div class="krow"><span>الفرع</span><b>' + esc(DATA.branch) + "</b></div>" +
+    "</div>" +
+    '<div class="acts"><button class="btn ' + (DATA.open ? "ok" : "primary") + ' wide" data-toggle>' +
+      (DATA.open ? "اقفلي المحل دلوقتي" : "افتحي المحل دلوقتي") + "</button>" +
+    '<button class="btn ghost wide" data-close>إغلاق</button></div>'
+  );
+  body.querySelector("[data-toggle]").addEventListener("click", () => {
+    DATA.open = !DATA.open;
+    closeSheet();
+    paintOpen();
+    toast(DATA.open ? "المحل مفتوح دلوقتي" : "المحل مقفول دلوقتي");
+  });
+  wireClose(body);
+}
+
+/* ---------- toast ---------- */
+let toastT = null;
+function hideToast() { clearTimeout(toastT); $("toast").classList.remove("on"); }
+function toast(msg) {
+  $("toastTxt").textContent = msg;
+  const t = $("toast");
+  t.classList.add("on");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("on"), 2400);
+}
+
+/* ---------- actions ---------- */
+view.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === "confirm" || act === "cancel") {
+    const idx = DATA.requests.findIndex((r) => r.id === el.dataset.id);
+    if (idx < 0) return;
+    const r = DATA.requests[idx];
+    if (act === "confirm") {
+      DATA.requests.splice(idx, 1);
+      DATA.appts.push({ time: r.slot, name: r.name, svc: r.svc, price: r.price, state: r.deposit ? "مستني عربون" : "مؤكد" });
+      DATA.days.forEach((d) => d.slots.forEach((s) => { if (d.label === r.day && s.t === r.slot) { s.booked = true; s.who = r.name; } }));
+      toast("تم تأكيد حجز " + r.name + " · " + r.slot);
+    } else {
+      DATA.requests.splice(idx, 1);
+      toast("تم إلغاء طلب " + r.name);
+    }
+    render();
+    return;
+  }
+  if (act === "slot") {
+    const d = DATA.days.find((x) => x.label === el.dataset.day);
+    const s = d && d.slots[Number(el.dataset.si)];
+    if (!s || s.booked) return;
+    s.closed = !s.closed;
+    el.classList.toggle("on", !s.closed);
+    el.closest(".slot").querySelector("small").textContent = s.closed ? "مقفول · مش ظاهر للعميل" : "متاح للحجز";
+    const hd = document.querySelector('[data-dayh="' + d.label + '"]');
+    if (hd) hd.textContent = "· " + d.slots.filter((x) => !x.booked && !x.closed).length + " متاح";
+    toast(s.closed ? "الميعاد " + s.t + " اتقفل" : "الميعاد " + s.t + " بقى متاح");
+    return;
+  }
+  if (act === "svc") openServiceSheet(Number(el.dataset.i));
+});
+
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === b));
+  tab = b.dataset.tab;
+  render();
+  view.scrollTop = 0;
+}));
+$("gearBtn").addEventListener("click", openSettings);
+
+/* ---------- boot ---------- */
+(function boot() {
+  const sk = '<div class="sk-card"><div class="sk l" style="width:58%"></div><div class="sk l" style="width:86%"></div><div class="sk l" style="width:70%"></div></div>';
+  view.innerHTML = sk + sk + sk;
+  const q = new URLSearchParams(location.search).get("tab");
+  if (q) { tab = q; document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x.dataset.tab === q)); }
+  paintStats();
+  setTimeout(render, 700);
+})();
+</script>
+</body>
+</html>
